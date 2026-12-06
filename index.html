@@ -15,14 +15,9 @@
 *,*:before,*:after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
-.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
-.bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9;animation:fl 22s ease-in-out infinite alternate}
-.bg i:nth-child(1){width:46vw;height:46vw;background:#fff;top:-10vw;left:-8vw}
-.bg i:nth-child(2){width:40vw;height:40vw;background:#dfe3ea;top:30vh;right:-10vw;animation-delay:-8s}
-.bg i:nth-child(3){width:36vw;height:36vw;background:#e9e9ee;bottom:-12vw;left:20vw;animation-delay:-14s}
-@keyframes fl{to{transform:translate(6vw,4vh) scale(1.12)}}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(50vw 50vw at 8% 2%,#fff 0,rgba(255,255,255,0) 70%),radial-gradient(45vw 45vw at 95% 45%,#dfe3ea 0,rgba(223,227,234,0) 70%),radial-gradient(45vw 45vw at 40% 100%,#e9e9ee 0,rgba(233,233,238,0) 70%),#f5f5f7}.bg i{display:none}
 .wrap{max-width:980px;margin:0 auto;padding:28px 20px 130px}
-.glass{background:var(--g);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--gb);border-radius:28px;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.4),0 12px 40px rgba(0,0,0,.06)}
+.glass{background:rgba(255,255,255,.64);border:1px solid var(--gb);border-radius:28px;box-shadow:inset 0 1px 0 #fff,0 4px 18px rgba(0,0,0,.05)}
 h1{font-size:clamp(34px,6vw,56px);letter-spacing:-.035em;font-weight:650;margin:6px 0 4px;line-height:1.05}
 h2{font-size:20px;letter-spacing:-.02em;margin:0;font-weight:600}
 .mut{color:var(--mut)}.sm{font-size:13px}
@@ -36,7 +31,7 @@ h2{font-size:20px;letter-spacing:-.02em;margin:0;font-weight:600}
 .card{padding:22px}
 .big{font-size:32px;font-weight:650;letter-spacing:-.03em;line-height:1.1;margin-top:4px}
 .bar{height:6px;border-radius:9px;background:rgba(0,0,0,.07);overflow:hidden;margin-top:12px}
-.bar i{display:block;height:100%;width:0;border-radius:9px;background:var(--ink);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.bar i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);border-radius:9px;background:var(--ink)}
 .bar i.ok{background:var(--ok)}.bar i.warn{background:var(--org)}.bar i.bad{background:var(--bad)}
 .events{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .ev{position:relative;height:270px;border-radius:30px;overflow:hidden;cursor:pointer;background:linear-gradient(135deg,#fff,#d9dce2);border:1px solid var(--gb);box-shadow:0 14px 40px rgba(0,0,0,.08);transition:transform .5s cubic-bezier(.2,.9,.3,1),filter .5s,opacity .5s}
@@ -92,6 +87,14 @@ h2{font-size:20px;letter-spacing:-.02em;margin:0;font-weight:600}
 html{-webkit-tap-highlight-color:transparent}button,label,.it,.ev{touch-action:manipulation}.top{flex-wrap:wrap}@media(hover:none){.mos .rm{opacity:1}.ev:hover,.btn:hover,.mos div:hover{transform:none}}@media(max-width:620px){.sum{grid-template-columns:1fr}.wrap{padding:20px 14px 130px}.nav button{padding:10px 9px;font-size:13px}.hero .in{left:10px;right:10px;bottom:10px;padding:12px 14px}.hero h2{font-size:21px!important}.big{font-size:28px}.card,.b{padding:16px}.events{grid-template-columns:1fr}.ev{height:240px}.btn.s{padding:8px 14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn.g{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.72)}
+.tick{backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .2s}
+.tabs,.nav,.sheet,.toast,.ev .in,.hero .in{-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+.scrim{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(240,240,244,.72)}
+.ev{transition:transform .25s ease-out}.ev.done{filter:grayscale(1)}
+.mos div{transition:none}.mos div:hover{transform:none}
+.tabs button,.nav button{transition:background .2s,color .2s}
+.card,.b{content-visibility:auto;contain-intrinsic-size:auto 140px}
 </style></head><body>
 <div class="bg"><i></i><i></i><i></i></div>
 <div class="wrap" id="app"></div>
@@ -100,7 +103,10 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 const uid=()=>Math.random().toString(36).slice(2,9),$=s=>document.querySelector(s);
 function load(){try{const s=JSON.parse(localStorage.getItem('ledger-v2'));if(s)return s;const o=JSON.parse(localStorage.getItem('ledger-v1'));if(o){const n=Date.now();return{dep:o.sav&&o.sav.amt?[{id:uid(),title:'Opening balance',amt:+o.sav.amt,ts:n}]:[],lend:[],ev:o.ev.map(e=>({id:e.id,title:e.title,date:e.date,done:e.done,cover:e.cover,photos:e.photos,todo:e.todo,ts:n,doneTs:n,other:{planned:0,items:[]},bud:e.bud.map(b=>({id:b.id,title:b.title,planned:b.planned,per:b.per,ts:n,items:b.items}))}))}}}catch(e){}return{dep:[],lend:[],ev:[]}}
 let S=load(),sec='events',view=null,tab='budget',btab='tx',ptab='buy';norm();
-const persist=()=>{try{localStorage.setItem('ledger-v2',JSON.stringify(S))}catch(e){toast('Storage is full — remove a photo')}};
+let pt,rc=null;function doSave(){clearTimeout(pt);pt=0;try{localStorage.setItem('ledger-v2',JSON.stringify(S))}catch(e){toast('Storage is full — remove a photo')}}
+const persist=()=>{rc=null;clearTimeout(pt);pt=setTimeout(doSave,350)};
+addEventListener('pagehide',()=>{if(pt)doSave()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&pt)doSave()});
+const imgU=new Map();function iu(d){if(!d)return'';let u=imgU.get(d);if(!u){try{const b=atob(d.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);u=URL.createObjectURL(new Blob([a],{type:'image/jpeg'}))}catch(e){u=d}imgU.set(d,u)}return u}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const inr=n=>(n<0?'−':'')+'₹'+Math.round(Math.abs(n||0)).toLocaleString('en-IN');
 const dt=t=>new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
@@ -115,13 +121,13 @@ const bar=(s,p,c)=>`<div class="bar"><i class="${c??st(s,p)}" data-w="${p?Math.m
 const evOf=()=>S.ev.find(e=>e.id===view);
 const fname=i=>(S.funds.find(f=>f.id===i)||{name:'—'}).name;
 function norm(){S.pur=S.pur||[];S.rm=S.rm||{};if(!S.funds||!S.funds.length)S.funds=[{id:'pf',name:'Personal fund'},{id:'pm',name:'Pocket money'}];const ok=x=>S.funds.some(f=>f.id===x),d=ok('pf')?'pf':S.funds[0].id;S.dep.forEach(x=>{if(!ok(x.f))x.f=d});S.lend.forEach(p=>p.en.forEach(x=>{if(!ok(x.f))x.f=d}));S.ev.forEach(e=>{if(!ok(e.fund))e.fund=d});S.pur.forEach(p=>{if(!ok(p.fund))p.fund=d})}
-function rows(){const r=[];
+function rows(){if(rc)return rc;const r=[];
  S.dep.forEach(d=>r.push({key:'dep:'+d.id,f:d.f||'pf',ts:d.ts,t:d.title,a:d.amt,k:'dep'}));
  S.lend.forEach(p=>p.en.forEach(x=>{if(x.k==='w')return;const l=p.dir==='lent',pr=x.k==='p';r.push({key:'len:'+x.id,f:x.f||'pf',ts:x.ts,k:p.dir,t:(l?(pr?'Lent to ':'Received from '):(pr?'Borrowed from ':'Paid back '))+p.who,a:(l===pr?-1:1)*x.amt})}));
  S.ev.forEach(e=>{const pl=tot(e).p;if(pl)r.push({key:'bud:'+e.id,f:e.fund||'pf',ts:e.ts,k:'bud',t:e.title,a:-pl});
   if(e.done){const t=tot(e),d=t.p-t.s;if(d)r.push({key:'set:'+e.id,f:e.fund||'pf',ts:e.doneTs,k:'bud',t:e.title+' settled',a:d})}});
  S.pur.forEach(p=>{if(p.done)r.push({key:'pur:'+p.id,f:p.fund||'pf',ts:p.doneTs||p.ts,k:'pur',t:p.title,a:-p.amt});else if(p.res&&p.est)r.push({key:'pur:'+p.id,f:p.fund||'pf',ts:p.ts,k:'pur',t:p.title+' (reserved)',a:-p.est})});
- return r.map(x=>S.rm[x.key]?{...x,a:x.a-S.rm[x.key]}:x).filter(x=>Math.abs(x.a)>.001).sort((a,b)=>b.ts-a.ts)}
+ return rc=r.map(x=>S.rm[x.key]?{...x,a:x.a-S.rm[x.key]}:x).filter(x=>Math.abs(x.a)>.001).sort((a,b)=>b.ts-a.ts)}
 const bal=f=>sum(rows().filter(r=>!f||r.f===f).map(r=>r.a));
 function sheet(title,fields,onSave,onDel,dl){
   const d=document.createElement('div');d.className='scrim';
@@ -133,23 +139,23 @@ function sheet(title,fields,onSave,onDel,dl){
   d.onkeydown=e=>{if(e.key==='Enter')d.querySelector('[data-s]').click();if(e.key==='Escape')x()};
 }
 function compress(f){return new Promise(r=>{const im=new Image,u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.72))};im.src=u})}
-function render(){
+function render(){rc=null;
   $('#nav').innerHTML=[['events','Events'],['pur','Purchase'],['lent','Lent'],['borrowed','Borrowed'],['bank','Bank']].map(([k,n])=>`<button class="${sec===k?'on':''}" data-a="sec" data-id="${k}">${n}</button>`).join('');
   const a=$('#app');a.innerHTML=sec==='events'?(view&&evOf()?evPage():home()):sec==='bank'?bank():sec==='pur'?purch():people(sec);
   a.firstElementChild.classList.add('view');
-  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%')));
+  document.querySelectorAll('[data-w]').forEach(e=>e.style.transform='scaleX('+e.dataset.w/100+')');
 }
 function home(){
   const act=S.ev.filter(e=>!e.done),res=sum(act.map(e=>tot(e).p)),dn=sum(S.ev.filter(e=>e.done).map(e=>tot(e).s));
   return `<div><div class="top"><div><div class="mut">Your money, quietly arranged</div><h1>Events</h1></div><button class="btn" data-a="new-ev">New event</button></div>
   <div class="grid stats"><div class="card glass"><span class="mut">Spent on completed events</span><div class="big">${inr(dn)}</div></div><div class="card glass"><span class="mut">Estimated for active events</span><div class="big">${inr(res)}</div></div></div>
-  ${S.ev.length?`<div class="grid events">${S.ev.map(e=>{const t=tot(e),tt=e.todo.length,td=e.todo.filter(x=>x.done).length;return `<div class="ev ${e.done?'done':''}" data-a="open" data-id="${e.id}">${e.cover?`<img src="${e.cover}" alt="">`:''}<div class="tick ${e.done?'on':''}" data-a="tick" data-id="${e.id}">${e.done?'✓':''}</div><div class="in glass"><div class="t">${esc(e.title)}</div><div class="sm mut">${esc(e.date)||'No date'} · ${inr(t.s)} of ${inr(t.p)}${tt?` · ${td}/${tt} done`:''}</div>${bar(t.s,t.p)}</div></div>`}).join('')}</div>`:`<div class="empty card glass">No events yet.<br>Create one for a trip, a purchase, or anything you’re planning.</div>`}</div>`;
+  ${S.ev.length?`<div class="grid events">${S.ev.map(e=>{const t=tot(e),tt=e.todo.length,td=e.todo.filter(x=>x.done).length;return `<div class="ev ${e.done?'done':''}" data-a="open" data-id="${e.id}">${e.cover?`<img src="${iu(e.cover)}" alt="" decoding="async">`:''}<div class="tick ${e.done?'on':''}" data-a="tick" data-id="${e.id}">${e.done?'✓':''}</div><div class="in glass"><div class="t">${esc(e.title)}</div><div class="sm mut">${esc(e.date)||'No date'} · ${inr(t.s)} of ${inr(t.p)}${tt?` · ${td}/${tt} done`:''}</div>${bar(t.s,t.p)}</div></div>`}).join('')}</div>`:`<div class="empty card glass">No events yet.<br>Create one for a trip, a purchase, or anything you’re planning.</div>`}</div>`;
 }
 function evPage(){
   const e=evOf(),t=tot(e),s=st(t.s,t.p),r=t.p?Math.min(1,t.s/t.p):0,C=2*Math.PI*34,left=t.p-t.s;
   return `<div><div class="top"><button class="btn g" data-a="back">‹ Back</button><div><button class="btn g" data-a="edit-ev">Edit</button> <label class="btn g" style="display:inline-block">Cover<input type="file" accept="image/*" data-f="cover" hidden></label></div></div>
-  <div class="hero">${e.cover?`<img src="${e.cover}" alt="">`:''}<div class="in glass"><div><h2 style="font-size:26px">${esc(e.title)}</h2><div class="sm mut">${esc(e.date)||'No date'} · ${esc(fname(e.fund))}</div></div><div class="tick ${e.done?'on':''}" style="position:static" data-a="tick" data-id="${e.id}">${e.done?'✓':''}</div></div></div>
-  <div class="sum glass"><svg width="86" height="86" viewBox="0 0 86 86"><circle cx="43" cy="43" r="34" fill="none" stroke="rgba(0,0,0,.07)" stroke-width="7"/><circle cx="43" cy="43" r="34" fill="none" stroke="var(--${{ok:'ok',warn:'org',bad:'bad'}[s]||'mut'})" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*r} ${C}" transform="rotate(-90 43 43)" style="transition:stroke-dasharray 1s"/><text x="43" y="48" text-anchor="middle" font-size="16" font-weight="650" fill="#0b0b0c">${t.p?Math.round(t.s/t.p*100):0}%</text></svg>
+  <div class="hero">${e.cover?`<img src="${iu(e.cover)}" alt="" decoding="async">`:''}<div class="in glass"><div><h2 style="font-size:26px">${esc(e.title)}</h2><div class="sm mut">${esc(e.date)||'No date'} · ${esc(fname(e.fund))}</div></div><div class="tick ${e.done?'on':''}" style="position:static" data-a="tick" data-id="${e.id}">${e.done?'✓':''}</div></div></div>
+  <div class="sum glass"><svg width="86" height="86" viewBox="0 0 86 86"><circle cx="43" cy="43" r="34" fill="none" stroke="rgba(0,0,0,.07)" stroke-width="7"/><circle cx="43" cy="43" r="34" fill="none" stroke="var(--${{ok:'ok',warn:'org',bad:'bad'}[s]||'mut'})" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*r} ${C}" transform="rotate(-90 43 43)"/><text x="43" y="48" text-anchor="middle" font-size="16" font-weight="650" fill="#0b0b0c">${t.p?Math.round(t.s/t.p*100):0}%</text></svg>
   <div><div class="row" style="margin-bottom:12px"><b>Summary</b><span class="pill ${s}">${lbl[s]}</span></div><div class="nums"><div><div class="sm mut">Taken from bank</div><b>${inr(t.p)}</b></div><div><div class="sm mut">Spent</div><b>${inr(t.s)}</b></div><div><div class="sm mut">${left<0?'Over by':'Left'}</div><b class="${left<0?'red':''}">${inr(Math.abs(left))}</b></div></div>
   <div class="sm mut" style="margin-top:10px">${e.done?'Settled with the bank.':'On checkout the leftover returns to the bank; any overspend is deducted.'}</div></div></div>
   <div class="tabs glass">${[['budget','Budget'],['todo','To-do'],['gal','Gallery']].map(([k,n])=>`<button class="${tab===k?'on':''}" data-a="tab" data-id="${k}">${n}</button>`).join('')}</div>
@@ -171,7 +177,7 @@ function todo(e){
 }
 function gal(e){
   return `<div class="row" style="margin-bottom:12px"><span class="mut">${e.photos.length} of 5 photos</span>${e.photos.length<5?`<label class="btn s">Add photos<input type="file" accept="image/*" multiple data-f="photos" hidden></label>`:''}</div>`+
-  (e.photos.length?`<div class="mos">${e.photos.map((p,i)=>`<div><img src="${p}" alt=""><button class="rm" data-a="rm-p" data-id="${i}">×</button></div>`).join('')}</div>`:'<div class="empty card glass">Add up to five photos. They’ll be arranged as a collage.</div>');
+  (e.photos.length?`<div class="mos">${e.photos.map((p,i)=>`<div><img src="${iu(p)}" alt="" decoding="async" loading="lazy"><button class="rm" data-a="rm-p" data-id="${i}">×</button></div>`).join('')}</div>`:'<div class="empty card glass">Add up to five photos. They’ll be arranged as a collage.</div>');
 }
 function people(dir){
   const L=S.lend.filter(p=>p.dir===dir),lent=dir==='lent';
